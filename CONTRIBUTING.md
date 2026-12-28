@@ -11,7 +11,7 @@ python -m pip install -r skills/scratch-that/requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The tests invoke the same command people install. They cover the sample files, an error that returns after a fix, protected values, wrong customers, formula loops, contradictory cached totals, missing evidence and file integrity.
+The tests invoke the same command people install. They cover the sample files, an error that returns after a fix, protected values, wrong customers, formula loops, contradictory cached totals, missing evidence file integrity and live checks across edits, replacements, removals and plan changes.
 
 ## Propose a change
 

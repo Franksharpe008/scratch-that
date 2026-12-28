@@ -96,6 +96,18 @@ class Audit(unittest.TestCase):
             ["36.00"],
         )
 
+    def test_purchase_order(self):
+        d = self.cli(1, str(SKILL / "assets" / "purchase-order" / "plan.json"))
+        self.assertEqual(d["counts"], {"pass": 8, "fail": 2, "unverified": 0})
+        self.assertEqual(
+            [
+                (r["fact"], r["difference"])
+                for r in d["checks"]
+                if r["status"] == "fail"
+            ],
+            [("price", "0.75"), ("total", "9.00")],
+        )
+
     def test_fixed(self):
         self.assertEqual(self.cli(0, "--demo", "fixed")["counts"]["pass"], 10)
 
@@ -271,6 +283,43 @@ class Audit(unittest.TestCase):
             ],
         )
         self.assertEqual(result["counts"], {"pass": 0, "fail": 1, "unverified": 1})
+
+    def test_watch_rechecks_files_but_never_silently_switches_plan(self):
+        import os
+        import selectors
+
+        self.note("Rate: 85")
+        initial = self.field(0, {"was": 100, "value": 85})
+        command = [sys.executable, str(CLI), str(self.plan), "--watch", "--json"]
+        with subprocess.Popen(
+            command, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        ) as proc:
+            try:
+                with selectors.DefaultSelector() as events:
+                    events.register(proc.stdout, selectors.EVENT_READ)
+
+                    def take():
+                        self.assertTrue(events.select(10), "missing watch result")
+                        return json.loads(proc.stdout.readline())
+
+                    self.assertEqual(take()["checks"][0], initial)
+                    note = self.root / "note.txt"
+                    then = note.stat().st_mtime_ns
+                    replacement = self.root / "new.txt"
+                    replacement.write_text("Rate: 95")
+                    os.utime(replacement, ns=(then, then))
+                    replacement.replace(note)
+                    self.assertEqual(take()["checks"][0]["difference"], "10")
+                    note.unlink()
+                    self.assertEqual(take()["counts"]["unverified"], 1)
+                    self.note("Rate: 85")
+                    self.assertEqual(take()["checks"][0], initial)
+                    self.plan.write_text("{}")
+                    self.assertIn("plan changed", take()["error"])
+                    self.assertEqual(proc.wait(timeout=5), 2)
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
 
     def test_corrupt_files(self):
         for ext in ("pdf", "docx", "xlsx"):

@@ -1,0 +1,3 @@
+Invoice,PO,SKU,Quantity,Unit price,Freight,Total
+INV-501,PO-72,BLU,12,9.00,15,123.00
+INV-502,PO-73,BLU,12,9.00,15,123.00

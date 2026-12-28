@@ -23,7 +23,7 @@ Built by [Frank Sharpe](https://github.com/Franksharpe008) with AI assistance. [
 | Which copies need checking | A result for every selected field, with a page, row or cell when located |
 | Which revision to check next | A fresh report against the same approved numbers |
 
-[Worked example](#one-old-number-three-failed-checks) · [Standalone Python](#try-it-without-an-agent) · [Supported files](#what-it-can-verify) · [Report a case](https://github.com/Franksharpe008/scratch-that/issues/new/choose)
+[Worked example](#one-old-number-three-failed-checks) · [Live checks](#check-on-save) · [Standalone Python](#try-it-without-an-agent) · [Supported files](#what-it-can-verify) · [Report a case](https://github.com/Franksharpe008/scratch-that/issues/new/choose)
 
 ## One old number, three failed checks
 
@@ -44,6 +44,16 @@ One mistake caused all three failures. Change the unit price in B3 and rerun the
 ⭐ **[Would this catch save you a second round of edits? Star Scratch That on GitHub.](https://github.com/Franksharpe008/scratch-that)**
 
 The [live demo](https://franksharpe008.github.io/scratch-that/) replays real checker results on fictional documents. The offline version runs in your browser too.
+
+## Finance examples you can try
+
+| What you need | Sample check | Result on the fictional files |
+| --- | --- | --- |
+| Compare a PDF quote with an Excel invoice | [Order 018](skills/scratch-that/assets/demo/stale.json) | $300 overcharge from one old unit price |
+| Match an invoice to a purchase order | [Accounts payable example](skills/scratch-that/assets/purchase-order/plan.json) | $9 above the approved amount on PO-72. The same item on PO-73 keeps its $9 rate. |
+| Check one customer’s rate after a change | [Two customers](skills/scratch-that/assets/two-customers/plan.json) | One $36 discrepancy in the summary. The other rate stays intact. |
+
+These examples cover invoice validation against a known approval. They do not reconcile bank accounts, approve payments or provide financial advice.
 
 ## Install the skill
 
@@ -91,7 +101,11 @@ python -m pip install -r requirements.txt
 python scripts/check.py --demo fixed
 ```
 
-For CSV, TSV, Markdown and plain text only, the Python standard library is enough.
+For CSV, TSV, Markdown and plain text only, the Python standard library is enough. This purchase order example needs no packages. It should exit 1 because the supplier invoice is $9 too high.
+
+```sh
+python scripts/check.py assets/purchase-order/plan.json
+```
 
 </details>
 
@@ -104,6 +118,35 @@ For CSV, TSV, Markdown and plain text only, the Python standard library is enoug
 ```sh
 uv run --script scripts/check.py checks.local.json --root ./revision-3 --json
 ```
+
+## Check on save
+
+Open the checker once and leave it running while you edit. The first report reads the current files. Each time you save, the watcher rechecks the selected documents and prints a new report.
+
+```sh
+uv run --script scripts/check.py checks.local.json --root ./revision-3 --watch
+```
+
+Stop with **Ctrl+C**. Add `--json` for one complete JSON object per report. A plan edit ends the session so you can review the new approval. No background service is installed. The watcher observes saved files. Fast successive saves can merge. Always rerun on the final copy.
+
+### How fast is it?
+
+| Measured on one M1 Max Mac, small bundled files | Time |
+| --- | ---: |
+| First report with dependencies installed | 162 ms |
+| Median saved change to full report | **7.92 ms** |
+| 95th percentile | 14.14 ms |
+| Slowest of 60 changes | 15.12 ms |
+
+All 60 results matched the reference checks. The benchmark alternates the two sample Excel workbooks by atomic replacement while the PDF stays in place. Timing starts just before replacement and ends after reading and decoding the full report. It excludes Excel's own export time, installation and AI conversation time. This measures repeatability on two known cases. Larger files, network folders, machines and other save methods will differ.
+
+[Reproduce the benchmark](benchmarks/watch.py) from the repository root with Python and uv.
+
+```sh
+python benchmarks/watch.py --uv
+```
+
+On macOS the watcher uses native file events for small sets of local files. Elsewhere it checks file metadata periodically. Each triggered run reads the documents again. No prior verdict is reused.
 
 ## What it can verify
 
@@ -125,7 +168,7 @@ The checker reads local files without changing them or calling an external servi
 
 **Will it understand every invoice automatically?** No. It needs a named field, row or cell for each check. A layout change may require a new selector. A clean result applies to the checked fields only.
 
-**How was it tested?** [The 27 tests](tests/test_scratch.py) cover the example order, a corrected copy, a revision that brings the mistake back, two customers with different prices, broken formulas and missing evidence. [See the latest CI run](https://github.com/Franksharpe008/scratch-that/actions/workflows/test.yml).
+**How was it tested?** [The 29 tests](tests/test_scratch.py) cover the example order, a corrected copy, a revision that brings the mistake back, two customers with different prices, broken formulas and missing evidence. [See the latest CI run](https://github.com/Franksharpe008/scratch-that/actions/workflows/test.yml).
 
 ## Help improve it
 

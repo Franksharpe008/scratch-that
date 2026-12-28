@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "source": "PO-72 amended to USD 8.25 for 12 units of BLU. Freight is 15. PO-73 stays at 9.00 per unit.",
+  "facts": {
+    "qty": {
+      "keep": 12
+    },
+    "price": {
+      "value": "8.25",
+      "was": "9.00"
+    },
+    "freight": {
+      "keep": 15
+    },
+    "subtotal": {
+      "product": [
+        "qty",
+        "price"
+      ]
+    },
+    "total": {
+      "sum": [
+        "subtotal",
+        "freight"
+      ]
+    },
+    "other_price": {
+      "keep": "9.00"
+    }
+  },
+  "checks": [
+    {
+      "file": "purchase-order.csv",
+      "fact": "qty",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU"
+      },
+      "column": "Quantity"
+    },
+    {
+      "file": "purchase-order.csv",
+      "fact": "price",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU"
+      },
+      "column": "Unit price"
+    },
+    {
+      "file": "purchase-order.csv",
+      "fact": "freight",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU"
+      },
+      "column": "Freight"
+    },
+    {
+      "file": "purchase-order.csv",
+      "fact": "total",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU"
+      },
+      "column": "Total"
+    },
+    {
+      "file": "purchase-order.csv",
+      "fact": "other_price",
+      "where": {
+        "PO": "PO-73",
+        "SKU": "BLU"
+      },
+      "column": "Unit price"
+    },
+    {
+      "file": "supplier-invoice.csv",
+      "fact": "qty",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU",
+        "Invoice": "INV-501"
+      },
+      "column": "Quantity"
+    },
+    {
+      "file": "supplier-invoice.csv",
+      "fact": "price",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU",
+        "Invoice": "INV-501"
+      },
+      "column": "Unit price"
+    },
+    {
+      "file": "supplier-invoice.csv",
+      "fact": "freight",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU",
+        "Invoice": "INV-501"
+      },
+      "column": "Freight"
+    },
+    {
+      "file": "supplier-invoice.csv",
+      "fact": "total",
+      "where": {
+        "PO": "PO-72",
+        "SKU": "BLU",
+        "Invoice": "INV-501"
+      },
+      "column": "Total"
+    },
+    {
+      "file": "supplier-invoice.csv",
+      "fact": "other_price",
+      "where": {
+        "PO": "PO-73",
+        "SKU": "BLU",
+        "Invoice": "INV-502"
+      },
+      "column": "Unit price"
+    }
+  ]
+}

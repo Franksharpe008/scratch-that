@@ -1,12 +1,14 @@
 ---
 name: scratch-that
 license: MIT
-description: Recheck an approved correction across final files or later revisions. Use for stale prices, changed quantities, dates, names, protected fees or mismatched totals in a quote, invoice, spreadsheet or export. Makes a reusable local check and reports exact evidence. Does not modify the documents.
+description: Compare a PDF quote or approved purchase order with an Excel invoice or CSV export. Use for invoice validation, price mismatch detection, accounts payable reconciliation, changed quantities, protected fees, incorrect totals, or checking a correction across revised files. Also supports labeled text and Word files. Read-only checks with evidence. Excludes financial advice, payments and bank reconciliation.
 ---
 
 # Scratch That
 
 Turn the user's latest confirmed change into a repeatable check. Keep the things that must stay the same just as visible as the change.
+
+For invoice matching, identify the PO, SKU and invoice independently of the price. Use [the purchase order example](assets/purchase-order/plan.json) for two similar orders with different agreed rates. Never use the disputed field to choose the row. Describe only the lines tested.
 
 ## Establish the correction
 
@@ -30,3 +32,7 @@ uv run --script scripts/check.py /path/to/checks.local.json --root /path/to/docu
 - Show the affected file, location, expected and observed values, and the impact once. Never add the same discrepancy at the rate, subtotal and total levels. A cached result can conflict with the recalculated formula. Flag both.
 - Disclose the unchecked scope, including scans, missing attachments and unsupported formulas. Report selected fields only. An unverified value is neither a match nor a confirmed error.
 - Give the plan location and a way to repeat the check. For a later revision rerun the same plan against the new document folder. Preserve the first result. Editing, sending and publishing require a separate user request.
+
+## Live feedback while editing
+
+When the user wants repeated checks as they save, add `--watch` to the same command. Run it in the foreground for the requested session only. Keep an explicit stop path (Ctrl+C). The first report includes startup, later reports follow saved file changes. With `--json` each line is one report with its own exit_code. Plan edits stop the watcher so the new approval can be reviewed. Rapid saves can coalesce. Run a fresh one-shot check on the final saved copy before a handoff.

@@ -6,18 +6,24 @@
 
 import sys
 
+_no_cache = sys.dont_write_bytecode
 sys.dont_write_bytecode = True
 import argparse
 import functools
 import json
 import operator
 import re
+import time
 import unicodedata
 from decimal import Decimal, Inexact, localcontext
 from pathlib import Path
 
+from changes import Changes
 from documents import load, normalize, read
 from formulas import Unknown
+
+# Keep the installed skill clean but allow normal bytecode caching of dependencies.
+sys.dont_write_bytecode = _no_cache
 
 HERE = Path(__file__).resolve().parents[1]
 NUMBER = re.compile(r"-?\$?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?")
@@ -176,16 +182,20 @@ def parse(plan):
     return values, old, roles
 
 
-def audit(file, folder=None):
+def prepare(file, folder):
     require(file.stat().st_size < 1024 * 1024, "plan too large")
+    raw = file.read_bytes()
     plan = json.loads(
-        file.read_text(encoding="utf-8-sig"),
-        object_pairs_hook=pairs,
-        parse_float=Decimal,
+        raw.decode("utf-8-sig"), object_pairs_hook=pairs, parse_float=Decimal
     )
-    values, old, roles = parse(plan)
+    rules = parse(plan)
     root = folder.resolve() if folder else file.resolve().parent
     require(root.is_dir(), "document root must be a directory")
+    return raw, plan, rules, root
+
+
+def audit(plan, rules, root):
+    values, old, roles = rules
     results = []
     # Inspect one document at a time. A missing input never counts as success.
     grouped = {}
@@ -287,6 +297,72 @@ def display(report):
     )
 
 
+def emit(report, structured, stream=False):
+    if structured:
+        print(
+            json.dumps(report, indent=None if stream else 2, ensure_ascii=True),
+            flush=True,
+        )
+    else:
+        display(report)
+        sys.stdout.flush()
+
+
+def stamp(path, root):
+    try:
+        real = path.resolve()
+        if not real.is_relative_to(root):
+            return "outside"
+        info = real.stat()
+        return (
+            real,
+            info.st_dev,
+            info.st_ino,
+            info.st_size,
+            info.st_mtime_ns,
+            info.st_ctime_ns,
+            info.st_mode,
+        )
+    except (OSError, RuntimeError):
+        return "missing"
+
+
+def watch(file, raw, plan, rules, root, structured):
+    # Keep the approved plan fixed and observe only its selected files.
+    paths = [root / name for name in dict.fromkeys(c["file"] for c in plan["checks"])]
+
+    def snapshot():
+        require(
+            file.stat().st_size == len(raw) and file.read_bytes() == raw,
+            "plan changed, review it and restart",
+        )
+        return tuple(stamp(path, root) for path in paths)
+
+    last = None
+    monitor = Changes()
+    try:
+        while True:
+            before = snapshot()
+            if before != last:
+                monitor.arm(file, paths, root)
+                report = audit(plan, rules, root)
+                if report["exit_code"] == 2 and last is not None:
+                    # Give an in-place write time to settle. Do not emit a partial read.
+                    time.sleep(0.03)
+                    if before != snapshot():
+                        continue
+                    report = audit(plan, rules, root)
+                if before != snapshot():
+                    continue
+                emit(report, structured, True)
+                last = before
+            monitor.wait()
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        monitor.close()
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     group = cli.add_mutually_exclusive_group(required=True)
@@ -298,16 +374,21 @@ def main():
     cli.add_argument(
         "--root", type=Path, help="document directory, defaults to the plan directory"
     )
+    cli.add_argument(
+        "--watch",
+        action="store_true",
+        help="recheck saved files in the foreground until Ctrl+C",
+    )
     opt = cli.parse_args()
     try:
         path = opt.plan if opt.plan else HERE / "assets" / "demo" / (opt.demo + ".json")
-        report = audit(path, opt.root)
+        raw, plan, rules, root = prepare(path, opt.root)
+        if opt.watch:
+            return watch(path, raw, plan, rules, root, opt.json)
+        report = audit(plan, rules, root)
     except (ValueError, ArithmeticError, OSError, RecursionError) as e:
         report = {"error": str(e), "exit_code": 2}
-    if opt.json:
-        print(json.dumps(report, indent=2, ensure_ascii=True))
-    else:
-        display(report)
+    emit(report, opt.json, opt.watch)
     return report["exit_code"]
 
 
