@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scratch That"
+  short_description: "Check corrections across quotes, invoices and exports"
+  default_prompt: "Use $scratch-that to verify a correction across my files, including anything that must stay the same."

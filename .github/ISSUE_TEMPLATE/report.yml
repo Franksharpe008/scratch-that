@@ -1,0 +1,24 @@
+name: A check missed something
+description: Report a wrong match, false alarm or missing format using made-up data
+title: "[Check] "
+body:
+  - type: markdown
+    attributes:
+      value: "Please use fictional examples. Leave out real customer data, file paths and private links."
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed and what had to stay the same?
+      placeholder: The unit price dropped to 85. The rush fee stayed at 100.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what did the checker report?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: File type, Python version and steps to reproduce

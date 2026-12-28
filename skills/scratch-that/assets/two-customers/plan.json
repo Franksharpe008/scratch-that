@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "source": "Order 42 / revision B approved / Setup / summary.txt is Oak's summary per instruction",
+  "facts": {
+    "oak_rate": {"was": "50", "value": "45.50"},
+    "oak_units": {"value": 8},
+    "oak_subtotal": {"product": ["oak_rate", "oak_units"]},
+    "pine_rate": {"keep": "50"},
+    "due": {"keep_text": "June 10"}
+  },
+  "checks": [
+    {"file":"order.csv","where":{"Customer":"Oak","Service":"Setup"},"column":"Rate","fact":"oak_rate"},
+    {"file":"order.csv","where":{"Customer":"Oak","Service":"Setup"},"column":"Quantity","fact":"oak_units"},
+    {"file":"order.csv","where":{"Customer":"Oak","Service":"Setup"},"column":"Total","fact":"oak_subtotal"},
+    {"file":"order.csv","where":{"Customer":"Pine","Service":"Setup"},"column":"Rate","fact":"pine_rate"},
+    {"file":"summary.txt","label":"Setup rate","fact":"oak_rate"},
+    {"file":"summary.txt","label":"Setup subtotal","fact":"oak_subtotal"},
+    {"file":"summary.txt","label":"Due","fact":"due"}
+  ]
+}

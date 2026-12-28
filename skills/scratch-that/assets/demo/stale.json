@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "source": "Order 018 / revision 2 / USD",
+  "facts": {
+    "units": {
+      "keep": 20
+    },
+    "price": {
+      "was": 100,
+      "value": 85
+    },
+    "subtotal": {
+      "product": [
+        "units",
+        "price"
+      ]
+    },
+    "rush": {
+      "keep": 100
+    },
+    "total": {
+      "sum": [
+        "subtotal",
+        "rush"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "file": "quote.pdf",
+      "fact": "units",
+      "label": "Quantity"
+    },
+    {
+      "file": "quote.pdf",
+      "fact": "price",
+      "label": "Unit price"
+    },
+    {
+      "file": "quote.pdf",
+      "fact": "subtotal",
+      "label": "Subtotal"
+    },
+    {
+      "file": "quote.pdf",
+      "fact": "rush",
+      "label": "Rush fee"
+    },
+    {
+      "file": "quote.pdf",
+      "fact": "total",
+      "label": "Total"
+    },
+    {
+      "file": "stale.xlsx",
+      "fact": "units",
+      "sheet": "Invoice",
+      "cell": "B2",
+      "guard": {
+        "A2": "Quantity"
+      }
+    },
+    {
+      "file": "stale.xlsx",
+      "fact": "price",
+      "sheet": "Invoice",
+      "cell": "B3",
+      "guard": {
+        "A3": "Unit price"
+      }
+    },
+    {
+      "file": "stale.xlsx",
+      "fact": "subtotal",
+      "sheet": "Invoice",
+      "cell": "B4",
+      "guard": {
+        "A4": "Subtotal"
+      }
+    },
+    {
+      "file": "stale.xlsx",
+      "fact": "rush",
+      "sheet": "Invoice",
+      "cell": "B5",
+      "guard": {
+        "A5": "Rush fee"
+      }
+    },
+    {
+      "file": "stale.xlsx",
+      "fact": "total",
+      "sheet": "Invoice",
+      "cell": "B6",
+      "guard": {
+        "A6": "Total"
+      }
+    }
+  ]
+}
