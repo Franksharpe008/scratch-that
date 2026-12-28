@@ -1,6 +1,10 @@
 # Scratch That
 
-![The quote changed. Did the invoice? This example catches a $300 overcharge while protecting a $100 rush fee.](docs/cover.svg)
+[![The quote changed. Did the invoice? This example catches a $300 overcharge while protecting a $100 rush fee.](docs/cover.svg)](https://franksharpe008.github.io/scratch-that/)
+
+**[Open the interactive demo →](https://franksharpe008.github.io/scratch-that/)** &nbsp; · &nbsp; [Install the skill](#install-the-skill) &nbsp; · &nbsp; [Download](https://github.com/Franksharpe008/scratch-that/releases/latest)
+
+*No account or files needed for the demo. Switch between the old rate, the corrected invoice and a missing workbook.*
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%C2%B7_Claude_Code-126054)](skills/scratch-that/SKILL.md)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-1c5557)](skills/scratch-that/scripts/check.py)
@@ -11,7 +15,15 @@
 
 Built by [Frank Sharpe](https://github.com/Franksharpe008) with AI assistance. [Explore my work](https://frank-sharpe-portfolio.vercel.app/) · [Talk to me about a custom workflow](https://www.linkedin.com/in/therelentlessconnoisseur/)
 
-[See the example](#one-old-number-three-failed-checks) · [Install](#install-the-skill) · [Try it without an agent](#try-it-without-an-agent) · [Supported files](#what-it-can-verify) · [Report a case](https://github.com/Franksharpe008/scratch-that/issues/new/choose)
+## What you get before you send
+
+| You tell your agent | Scratch That gives you |
+| --- | --- |
+| Which change was approved | A reusable plan with the changed field, the old value and the protected exceptions |
+| Which copies need checking | A result for every selected field, with a page, row or cell when located |
+| Which revision to check next | A fresh report against the same approved numbers |
+
+[Worked example](#one-old-number-three-failed-checks) · [Standalone Python](#try-it-without-an-agent) · [Supported files](#what-it-can-verify) · [Report a case](https://github.com/Franksharpe008/scratch-that/issues/new/choose)
 
 ## One old number, three failed checks
 
@@ -31,7 +43,7 @@ One mistake caused all three failures. Change the unit price in B3 and rerun the
 
 ⭐ **[Would this catch save you a second round of edits? Star Scratch That on GitHub.](https://github.com/Franksharpe008/scratch-that)**
 
-The demo is a self-contained HTML viewer with results from actual runs on fictional files. Save it and open it locally to switch between the three cases.
+The [live demo](https://franksharpe008.github.io/scratch-that/) replays real checker results on fictional documents. The offline version runs in your browser too.
 
 ## Install the skill
 
@@ -104,6 +116,16 @@ uv run --script scripts/check.py checks.local.json --root ./revision-3 --json
 Scratch That checks **selected fields**. Scans, ambiguous rows, missing files and unsupported formulas need review. It cannot establish that a customer received the right attachment. Check the actual copy. See [limits and examples](skills/scratch-that/references/plan.md).
 
 The checker reads local files without changing them or calling an external service. Installing dependencies can use the network. Your AI agent may send context to its provider. If the files are sensitive, run the standalone checker and keep plans and reports private.
+
+## Questions before you install
+
+**Does it edit the invoice?** No. The checker reports what it found. You decide what to correct, then run it again.
+
+**Do I need to write JSON?** With an agent, describe the correction in plain language. The agent can inspect the layout and prepare the plan. Review the planned fields and exceptions before relying on the result. The standalone route uses a JSON plan directly.
+
+**Will it understand every invoice automatically?** No. It needs a named field, row or cell for each check. A layout change may require a new selector. A clean result applies to the checked fields only.
+
+**How was it tested?** [The 27 tests](tests/test_scratch.py) cover the example order, a corrected copy, a revision that brings the mistake back, two customers with different prices, broken formulas and missing evidence. [See the latest CI run](https://github.com/Franksharpe008/scratch-that/actions/workflows/test.yml).
 
 ## Help improve it
 
